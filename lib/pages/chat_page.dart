@@ -30,6 +30,62 @@ class _ChatPageState extends State<ChatPage> {
     HelperFunctions.getUserName().then((v) {
       if (mounted) setState(() => _userName = v ?? '');
     });
+    _db.markRead(widget.groupId, _uid);
+  }
+
+  Future<void> _messageActions(ChatMessage m) async {
+    final action = await showModalBottomSheet<String>(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+                leading: const Icon(Icons.edit),
+                title: const Text('Edit'),
+                onTap: () => Navigator.pop(ctx, 'edit')),
+            ListTile(
+                leading: const Icon(Icons.delete),
+                title: const Text('Delete'),
+                onTap: () => Navigator.pop(ctx, 'delete')),
+          ],
+        ),
+      ),
+    );
+    if (!mounted || action == null) return;
+    try {
+      if (action == 'delete') {
+        await _db.deleteMessage(widget.groupId, m);
+      } else {
+        final text = await _askEdit(m.text);
+        if (text != null && text.trim().isNotEmpty && text.trim() != m.text) {
+          await _db.editMessage(widget.groupId, m, text);
+        }
+      }
+    } catch (e) {
+      if (mounted) showSnackBar(context, 'Could not update message');
+    }
+  }
+
+  Future<String?> _askEdit(String initial) async {
+    final c = TextEditingController(text: initial);
+    final result = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Edit message'),
+        content: TextField(controller: c, autofocus: true, maxLines: null),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Cancel')),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, c.text),
+              child: const Text('Save')),
+        ],
+      ),
+    );
+    c.dispose();
+    return result;
   }
 
   @override
@@ -101,6 +157,10 @@ class _ChatPageState extends State<ChatPage> {
           return const Center(child: CircularProgressIndicator());
         }
         final msgs = snap.data!;
+        // Keep the chat marked as read while it is open.
+        if (msgs.isNotEmpty && !msgs.first.isMine(_uid)) {
+          _db.markRead(widget.groupId, _uid);
+        }
         if (msgs.isEmpty) {
           return const Center(child: Text('No messages yet. Say hello!'));
         }
@@ -108,8 +168,14 @@ class _ChatPageState extends State<ChatPage> {
           reverse: true,
           padding: const EdgeInsets.symmetric(vertical: 8),
           itemCount: msgs.length,
-          itemBuilder: (_, i) =>
-              MessageTile(message: msgs[i], mine: msgs[i].isMine(_uid)),
+          itemBuilder: (_, i) {
+            final mine = msgs[i].isMine(_uid);
+            return MessageTile(
+              message: msgs[i],
+              mine: mine,
+              onLongPress: mine ? () => _messageActions(msgs[i]) : null,
+            );
+          },
         );
       },
     );

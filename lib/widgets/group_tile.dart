@@ -7,6 +7,7 @@ class GroupTile extends StatelessWidget {
   final VoidCallback onTap;
   final Widget? trailing;
   final bool showRecent;
+  final bool unread;
 
   const GroupTile({
     super.key,
@@ -14,6 +15,7 @@ class GroupTile extends StatelessWidget {
     required this.onTap,
     this.trailing,
     this.showRecent = true,
+    this.unread = false,
   });
 
   @override
@@ -32,12 +34,30 @@ class GroupTile extends StatelessWidget {
         backgroundColor: Themed.primaryColor,
         child: Text(group.initial, style: const TextStyle(color: Colors.white)),
       ),
-      title: Text(group.name, style: const TextStyle(fontWeight: FontWeight.w600)),
-      subtitle: Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis),
+      title: Text(group.name,
+          style: TextStyle(
+              fontWeight: unread ? FontWeight.w800 : FontWeight.w600)),
+      subtitle: Text(subtitle,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+              fontWeight: unread ? FontWeight.bold : FontWeight.normal)),
       trailing: trailing ??
           (showRecent
-              ? Text(formatTime(group.recentMessageTime),
-                  style: const TextStyle(fontSize: 12, color: Colors.grey))
+              ? Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(formatTime(group.recentMessageTime),
+                        style:
+                            const TextStyle(fontSize: 12, color: Colors.grey)),
+                    if (unread)
+                      const Padding(
+                        padding: EdgeInsets.only(top: 4),
+                        child: CircleAvatar(
+                            radius: 5, backgroundColor: Themed.primaryColor),
+                      ),
+                  ],
+                )
               : null),
     );
   }

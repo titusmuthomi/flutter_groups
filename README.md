@@ -11,7 +11,10 @@ groups, and chat in real time.
   message preview.
 - Create a group (floating `+` button), search groups by name and join them.
 - Real-time group chat (Cloud Firestore), with message bubbles and timestamps.
-- Group info: members, admin, and leave group. If the admin leaves, admin passes
+- Long-press your own message to edit or delete it (shown as "edited").
+- Unread indicator on the home list until you open the chat.
+- Group info: member list, admin, leave group; admins can remove members and
+  delete the group. If the admin leaves, admin passes
   to another member; when the last member leaves, the group is deleted.
 - Profile screen with log out.
 
@@ -34,8 +37,8 @@ test/                     widget tests and logic tests
 - `users/{uid}`: `fullName`, `email`, `uid`
 - `groups/{groupId}`: `groupName`, `adminId`, `adminName`, `members` (uids),
   `memberNames` (uid to name), `recentMessage`, `recentMessageSender`,
-  `recentMessageTime`, `createdAt`
-- `groups/{groupId}/messages/{id}`: `message`, `senderId`, `senderName`, `time`
+  `recentSenderId`, `recentMessageTime`, `lastRead` (uid to millis), `createdAt`
+- `groups/{groupId}/messages/{id}`: `message`, `senderId`, `senderName`, `time`, `edited`
 
 Suggested security rules: signed-in users may read groups and users; only
 members may read or write a group's messages; a user may only add or remove

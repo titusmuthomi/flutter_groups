@@ -49,6 +49,22 @@ void main() {
       expect(g.initial, '?');
       expect(g.memberCount, 0);
     });
+    test('unread state', () {
+      final g = Group.fromMap('g', {
+        'recentMessageTime': 100,
+        'recentSenderId': 'u2',
+        'lastRead': {'u1': 50, 'u3': 100},
+      });
+      expect(g.isUnreadFor('u1'), isTrue);
+      expect(g.isUnreadFor('u2'), isFalse); // sender
+      expect(g.isUnreadFor('u3'), isFalse); // already read
+      expect(g.isUnreadFor('u4'), isTrue); // never read
+      expect(Group.fromMap('x', {}).isUnreadFor('u1'), isFalse);
+    });
+    test('edited flag', () {
+      expect(ChatMessage.fromMap('m', {'edited': true}).edited, isTrue);
+      expect(ChatMessage.fromMap('m', {}).edited, isFalse);
+    });
     test('message parsing and time format', () {
       final m = ChatMessage.fromMap('m', {'message': 'hi', 'senderId': 'u1'});
       expect(m.isMine('u1'), isTrue);

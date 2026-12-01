@@ -124,6 +124,7 @@ class _HomePageState extends State<HomePage> {
               final g = groups[i];
               return GroupTile(
                 group: g,
+                unread: g.isUnreadFor(user.uid),
                 onTap: () => nextScreen(
                     context, ChatPage(groupId: g.id, groupName: g.name)),
               );
