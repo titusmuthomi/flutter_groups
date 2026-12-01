@@ -50,6 +50,20 @@ themselves from `members`.
 3. `flutter pub get`
 4. `flutter run`
 
+## Known limitations
+
+- Group search loads up to 200 groups and filters by name on the client; a
+  hosted search index would be needed for large datasets.
+- Chat shows the latest 200 messages; there is no pagination, media, or
+  push notifications.
+- Release builds are signed with the debug key (`android/app/build.gradle`)
+  because a private keystore cannot be generated in this repository; add your
+  own signing config before publishing.
+- `lib/service/firebase_options.dart` and the platform Firebase config belong to
+  the original project; regenerate them for your own Firebase project.
+- The code has not been compiled in the authoring environment (Flutter was not
+  available); run `flutter analyze` and `flutter test` after checkout.
+
 ## Tests
 
 ```
