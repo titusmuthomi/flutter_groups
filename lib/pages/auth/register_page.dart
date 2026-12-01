@@ -1,8 +1,9 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/src/widgets/framework.dart';
-import 'package:flutter/src/widgets/placeholder.dart';
 import 'package:tito_groups/pages/auth/login_page.dart';
+
+import 'package:tito_groups/pages/home_page.dart';
+import 'package:tito_groups/service/auth_service.dart';
 
 import '../../widgets/widgets.dart';
 
@@ -26,6 +27,7 @@ class _RegisterPageState extends State<RegisterPage> {
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 80, horizontal: 20),
         child: Form(
+            key: formKey,
             child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.center,
@@ -56,7 +58,9 @@ class _RegisterPageState extends State<RegisterPage> {
                   fullname = val;
                 });
               },
-              validator: (val) {},
+              validator: (val) => (val == null || val.trim().isEmpty)
+                  ? "Name cannot be empty"
+                  : null,
             ),
             const SizedBox(
               height: 15,
@@ -74,7 +78,12 @@ class _RegisterPageState extends State<RegisterPage> {
                   email = val;
                 });
               },
-              validator: (val) {},
+              validator: (val) {
+                final v = val?.trim() ?? '';
+                return RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(v)
+                    ? null
+                    : "Please enter a valid email";
+              },
             ),
             sizedBox15,
             TextFormField(
@@ -87,7 +96,7 @@ class _RegisterPageState extends State<RegisterPage> {
                 ),
               ),
               validator: (val) {
-                if (val!.length < 6) {
+                if (val == null || val.length < 6) {
                   return "password Must be atleast 6 Characters";
                 } else {
                   return null;
@@ -109,14 +118,12 @@ class _RegisterPageState extends State<RegisterPage> {
                       shape: const RoundedRectangleBorder(
                           borderRadius:
                               BorderRadius.all(Radius.circular(12.0)))),
-                  onPressed: () {
-                    login();
-                  },
+                  onPressed: _submit,
                   child: const Text('Register')),
             ),
             sizedBox10,
             Text.rich(TextSpan(
-                text: 'Already have an  account?',
+                text: 'Already have an account? ',
                 children: <TextSpan>[
                   TextSpan(
                       text: 'Login Here',
@@ -134,7 +141,19 @@ class _RegisterPageState extends State<RegisterPage> {
     ));
   }
 
-  login() {
-    //if(formKey)
+  bool _loading = false;
+
+  Future<void> _submit() async {
+    if (_loading || !formKey.currentState!.validate()) return;
+    setState(() => _loading = true);
+    final error = await AuthService()
+        .register(fullname!.trim(), email!.trim(), password!);
+    if (!mounted) return;
+    if (error == null) {
+      nextScreenReplace(context, const HomePage());
+    } else {
+      setState(() => _loading = false);
+      showSnackBar(context, error);
+    }
   }
 }

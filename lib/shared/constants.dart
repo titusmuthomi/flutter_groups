@@ -1,8 +1,4 @@
-import 'dart:ui';
-
-class Constants {
-  final primaryColor = Color(0xFFee7b64);
-}
+import 'package:flutter/material.dart';
 
 class Themed {
   static const Color primaryColor = Color(0xFFee7b64);

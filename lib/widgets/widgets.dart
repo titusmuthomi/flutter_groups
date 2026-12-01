@@ -27,3 +27,12 @@ const SizedBox sizedBox25 = SizedBox(height: 25);
 const SizedBox sizedBox10 = SizedBox(height: 10);
 const SizedBox sizedBox20 = SizedBox(height: 20);
 const SizedBox sizedBox15 = SizedBox(height: 15);
+
+void showSnackBar(BuildContext context, String message) {
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(
+      content: Text(message),
+      backgroundColor: Themed.errorColor,
+    ),
+  );
+}
