@@ -24,6 +24,8 @@ class AuthService {
       return null;
     } on FirebaseAuthException catch (e) {
       return e.message ?? e.code;
+    } catch (e) {
+      return "Something went wrong. Please try again.";
     }
   }
 
@@ -45,6 +47,8 @@ class AuthService {
       return null;
     } on FirebaseAuthException catch (e) {
       return e.message ?? e.code;
+    } catch (e) {
+      return "Something went wrong. Please try again.";
     }
   }
 

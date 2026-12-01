@@ -5,6 +5,7 @@ import 'package:tito_groups/pages/auth/login_page.dart';
 import 'package:tito_groups/pages/home_page.dart';
 import 'package:tito_groups/service/auth_service.dart';
 
+import 'package:tito_groups/shared/validators.dart';
 import '../../widgets/widgets.dart';
 
 class RegisterPage extends StatefulWidget {
@@ -58,9 +59,7 @@ class _RegisterPageState extends State<RegisterPage> {
                   fullname = val;
                 });
               },
-              validator: (val) => (val == null || val.trim().isEmpty)
-                  ? "Name cannot be empty"
-                  : null,
+              validator: Validators.name,
             ),
             const SizedBox(
               height: 15,
@@ -78,12 +77,7 @@ class _RegisterPageState extends State<RegisterPage> {
                   email = val;
                 });
               },
-              validator: (val) {
-                final v = val?.trim() ?? '';
-                return RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(v)
-                    ? null
-                    : "Please enter a valid email";
-              },
+              validator: Validators.email,
             ),
             sizedBox15,
             TextFormField(
@@ -95,13 +89,7 @@ class _RegisterPageState extends State<RegisterPage> {
                   color: Theme.of(context).primaryColor,
                 ),
               ),
-              validator: (val) {
-                if (val == null || val.length < 6) {
-                  return "password Must be atleast 6 Characters";
-                } else {
-                  return null;
-                }
-              },
+              validator: Validators.password,
               onChanged: (val) {
                 setState(() {
                   password = val;
@@ -119,7 +107,12 @@ class _RegisterPageState extends State<RegisterPage> {
                           borderRadius:
                               BorderRadius.all(Radius.circular(12.0)))),
                   onPressed: _submit,
-                  child: const Text('Register')),
+                  child: _loading
+                      ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2))
+                      : const Text('Register')),
             ),
             sizedBox10,
             Text.rich(TextSpan(

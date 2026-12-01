@@ -5,6 +5,7 @@ import 'package:tito_groups/pages/auth/register_page.dart';
 import 'package:tito_groups/pages/home_page.dart';
 import 'package:tito_groups/service/auth_service.dart';
 
+import 'package:tito_groups/shared/validators.dart';
 import '../../widgets/widgets.dart';
 
 class LoginPage extends StatefulWidget {
@@ -55,12 +56,7 @@ class _LoginPageState extends State<LoginPage> {
                   email = val;
                 });
               },
-              validator: (val) {
-                final v = val?.trim() ?? '';
-                return RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(v)
-                    ? null
-                    : "Please enter a valid email";
-              },
+              validator: Validators.email,
             ),
             sizedBox25,
             TextFormField(
@@ -72,13 +68,7 @@ class _LoginPageState extends State<LoginPage> {
                   color: Theme.of(context).primaryColor,
                 ),
               ),
-              validator: (val) {
-                if (val == null || val.length < 6) {
-                  return "password Must be atleast 6 Characters";
-                } else {
-                  return null;
-                }
-              },
+              validator: Validators.password,
               onChanged: (val) {
                 setState(() {
                   password = val;
@@ -96,7 +86,12 @@ class _LoginPageState extends State<LoginPage> {
                           borderRadius:
                               BorderRadius.all(Radius.circular(12.0)))),
                   onPressed: _submit,
-                  child: const Text('Login')),
+                  child: _loading
+                      ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2))
+                      : const Text('Login')),
             ),
             sizedBox25,
             Text.rich(
