@@ -31,12 +31,13 @@ class _MyAppState extends State<MyApp> {
     getUserLoggedInStatus();
   }
 
-  getUserLoggedInStatus() async {
-    await HelperFunctions.getUserLoggedInStatus().then((value) {
-      if (value != null) {
+  Future<void> getUserLoggedInStatus() async {
+    final value = await HelperFunctions.getUserLoggedInStatus();
+    if (value != null && mounted) {
+      setState(() {
         _isSignedIn = value;
-      }
-    });
+      });
+    }
   }
 
   @override
@@ -44,7 +45,7 @@ class _MyAppState extends State<MyApp> {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-          primaryColor: Constants().primaryColor,
+          primaryColor: Themed.primaryColor,
           scaffoldBackgroundColor: Colors.white),
       home: _isSignedIn ? const HomePage() : const RegisterPage(),
     );

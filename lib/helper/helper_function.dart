@@ -1,18 +1,47 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
 class HelperFunctions {
-  //keys
+  // keys
+  static const String userLoggedInKey = "LOGGEDINKEY";
+  static const String userNameKey = "USERNAMEKEY";
+  static const String userEmailKey = "USEREMAILKEY";
 
-  static String userLoggedInKey = "LOGGEDINKEY";
-  static String userNameKey = "USERNAMEKEY";
-  static String userEmailKey = "USEREMAILKEY";
+  // saving data to shared preferences
+  static Future<bool> saveUserLoggedInStatus(bool isLoggedIn) async {
+    final sf = await SharedPreferences.getInstance();
+    return sf.setBool(userLoggedInKey, isLoggedIn);
+  }
 
-  // saving data to sf
+  static Future<bool> saveUserName(String name) async {
+    final sf = await SharedPreferences.getInstance();
+    return sf.setString(userNameKey, name);
+  }
 
-  // getting data from sfs
+  static Future<bool> saveUserEmail(String email) async {
+    final sf = await SharedPreferences.getInstance();
+    return sf.setString(userEmailKey, email);
+  }
 
+  static Future<void> clearUser() async {
+    final sf = await SharedPreferences.getInstance();
+    await sf.remove(userLoggedInKey);
+    await sf.remove(userNameKey);
+    await sf.remove(userEmailKey);
+  }
+
+  // getting data from shared preferences
   static Future<bool?> getUserLoggedInStatus() async {
-    SharedPreferences sf = await SharedPreferences.getInstance();
+    final sf = await SharedPreferences.getInstance();
     return sf.getBool(userLoggedInKey);
+  }
+
+  static Future<String?> getUserName() async {
+    final sf = await SharedPreferences.getInstance();
+    return sf.getString(userNameKey);
+  }
+
+  static Future<String?> getUserEmail() async {
+    final sf = await SharedPreferences.getInstance();
+    return sf.getString(userEmailKey);
   }
 }
